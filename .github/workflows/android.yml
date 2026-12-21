@@ -1,11 +1,7 @@
-YAML
 name: Build Colours Inc APK
 
-on:
+"on":
   workflow_dispatch:
-  push:
-    paths:
-      - 'ColoursInc_Project.zip'
 
 jobs:
   build:
@@ -21,12 +17,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Android project
+      - name: Extract project
         run: |
           mkdir project
           unzip -q ColoursInc_Project.zip -d project
-          PROJECT_DIR=$(find project -name settings.gradle -o -name settings.gradle.kts | head -1 | xargs dirname)
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          WRAPPER=$(find project -type f -name gradlew | head -1)
+          if [ -z "$WRAPPER" ]; then
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
