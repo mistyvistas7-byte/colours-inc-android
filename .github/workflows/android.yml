@@ -1,3 +1,4 @@
+
 name: Build Colours Inc APK
 
 "on":
@@ -17,30 +18,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract project
         run: |
           mkdir project
           ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*.zip' | head -1)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "No ZIP file found"
-            exit 1
-          fi
-          echo "Found: $ZIP_FILE"
           unzip -q "$ZIP_FILE" -d project
-          WRAPPER=$(find project -type f -name gradlew | head -1)
-          if [ -z "$WRAPPER" ]; then
-            echo "Gradle wrapper not found"
+          SETTINGS=$(find project -type f -name settings.gradle.kts -o -name settings.gradle | head -1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Gradle settings file not found"
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
-
+          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
