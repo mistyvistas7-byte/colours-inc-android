@@ -17,16 +17,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      
       - name: Extract project
         run: |
           mkdir project
-          unzip -q ColoursInc_Project.zip -d project
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*.zip' | head -1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found"
+            exit 1
+          fi
+          echo "Found: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d project
           WRAPPER=$(find project -type f -name gradlew | head -1)
           if [ -z "$WRAPPER" ]; then
             echo "Gradle wrapper not found"
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
+
 
       - name: Build APK
         run: |
